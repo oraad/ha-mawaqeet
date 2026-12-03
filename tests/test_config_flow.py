@@ -123,6 +123,7 @@ async def test_reconfigure_flow(hass: HomeAssistant) -> None:
     assert result["type"] == FlowResultType.ABORT
     assert result["reason"] == "reconfigure_successful"
     assert entry.data[CONF_NAME] == "NYC"
+    assert entry.title == "NYC"
     assert entry.data[CONF_LOCATION] == new_location
     assert CALCULATION_METHOD not in entry.data
     assert entry.options[CALCULATION_METHOD] == "mwl"

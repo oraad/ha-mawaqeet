@@ -273,10 +273,15 @@ class MawaqeetFlowHandler(ConfigFlow, domain=DOMAIN):
                 self._abort_if_unique_id_mismatch()
             else:
                 self._abort_if_unique_id_configured()
+            title_update: dict[str, str] = {}
+            if user_input[CONF_NAME] != reconfigure_entry.data.get(CONF_NAME):
+                # Keep the entry title in sync when the location is renamed.
+                title_update["title"] = user_input[CONF_NAME]
             return self.async_update_reload_and_abort(
                 reconfigure_entry,
                 data_updates=user_input,
                 unique_id=new_unique_id,
+                **title_update,
             )
 
         data_schema = self.add_suggested_values_to_schema(
