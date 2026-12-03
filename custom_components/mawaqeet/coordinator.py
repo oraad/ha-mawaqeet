@@ -22,8 +22,12 @@ from .const import (
     REMINDER_ENABLED,
     REMINDER_MINUTES,
 )
-from .enum import REMINDER_SCHEDULE_PRAYERS, PrayerTime, prayer_reminder_minutes_key
 from .models import MawaqeetData, PrayerTimeEntries
+from .prayer_enums import (
+    REMINDER_SCHEDULE_PRAYERS,
+    PrayerTime,
+    prayer_reminder_minutes_key,
+)
 
 if TYPE_CHECKING:
     from .data import MawaqeetConfigEntry

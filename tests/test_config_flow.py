@@ -18,7 +18,7 @@ from custom_components.mawaqeet.const import (
     ISHAA_INTERVAL,
     MADHAB,
 )
-from custom_components.mawaqeet.enum import CalculationMethod, PrayerTime
+from custom_components.mawaqeet.prayer_enums import CalculationMethod, PrayerTime
 
 
 def _location_unique_id(latitude: float, longitude: float) -> str:

@@ -7,7 +7,7 @@ from homeassistant.helpers import entity_registry as er
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.mawaqeet.const import CALCULATION_METHOD, DOMAIN, MADHAB
-from custom_components.mawaqeet.enum import PrayerTime, PrayerTimeOption
+from custom_components.mawaqeet.prayer_enums import PrayerTime, PrayerTimeOption
 
 
 async def test_sensor_states(hass: HomeAssistant) -> None:

@@ -13,8 +13,8 @@ from custom_components.mawaqeet.const import (
     MAWAQEET_EVENT,
     PRAYER_TIME_TRIGGER,
 )
-from custom_components.mawaqeet.enum import PrayerTime
 from custom_components.mawaqeet.event import LATEST_PRAYER_TIME
+from custom_components.mawaqeet.prayer_enums import PrayerTime
 
 
 async def test_prayer_time_event_entity(hass: HomeAssistant) -> None:

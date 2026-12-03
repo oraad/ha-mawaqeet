@@ -20,7 +20,7 @@ from .const import (
     PRAYER_TIME_TRIGGER,
 )
 from .entity import MawaqeetEntity
-from .enum import PrayerTime
+from .prayer_enums import PrayerTime
 
 if TYPE_CHECKING:
     from homeassistant.helpers.entity_platform import AddEntitiesCallback

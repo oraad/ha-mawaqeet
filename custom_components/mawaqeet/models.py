@@ -5,7 +5,7 @@ from __future__ import annotations
 from datetime import datetime, timedelta
 from typing import Any, TypedDict
 
-from .enum import PrayerTime, PrayerTimeOption
+from .prayer_enums import PrayerTime, PrayerTimeOption
 
 type NightTimes = tuple[timedelta, datetime, datetime]
 type PrayerTimeEntries = dict[PrayerTime, datetime]

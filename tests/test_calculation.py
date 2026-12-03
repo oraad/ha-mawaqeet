@@ -10,7 +10,7 @@ from custom_components.mawaqeet.calculation import (
     compute_prayer_times_from_options,
 )
 from custom_components.mawaqeet.const import CALCULATION_METHOD, DOMAIN, MADHAB
-from custom_components.mawaqeet.enum import PrayerTime, PrayerTimeOption
+from custom_components.mawaqeet.prayer_enums import PrayerTime, PrayerTimeOption
 
 
 async def test_compute_prayer_times(hass: HomeAssistant) -> None:

@@ -16,7 +16,7 @@ from custom_components.mawaqeet.const import (
     DOMAIN,
     MADHAB,
 )
-from custom_components.mawaqeet.enum import CalculationMethod, PrayerTime
+from custom_components.mawaqeet.prayer_enums import CalculationMethod, PrayerTime
 from custom_components.mawaqeet.preview import (
     async_setup_preview,
     format_preview_state,

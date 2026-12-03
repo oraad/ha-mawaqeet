@@ -15,7 +15,7 @@ from .const import (
     PRAYER_REMINDER_TRIGGER,
     PRAYER_TIME_TRIGGER,
 )
-from .enum import PrayerTime
+from .prayer_enums import PrayerTime
 
 SERVICE_TRIGGER_EVENT = "trigger_event"
 

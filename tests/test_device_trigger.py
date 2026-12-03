@@ -28,7 +28,7 @@ from custom_components.mawaqeet.device_trigger import (
     async_attach_trigger,
     async_get_triggers,
 )
-from custom_components.mawaqeet.enum import PrayerTime
+from custom_components.mawaqeet.prayer_enums import PrayerTime
 
 
 async def test_get_triggers(hass: HomeAssistant) -> None:

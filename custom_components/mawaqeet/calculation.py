@@ -20,14 +20,6 @@ from .const import (
     ISHAA_INTERVAL,
     MADHAB,
 )
-from .enum import (
-    CalculationMethod,
-    HighLatitudeRule,
-    Madhab,
-    PrayerAdjustment,
-    PrayerTime,
-    PrayerTimeOption,
-)
 from .mapper import (
     CalculationMethodMapper,
     HighLatitudeRuleMapper,
@@ -36,6 +28,14 @@ from .mapper import (
     PrayerAdjustments,
 )
 from .options import get_calculation_method
+from .prayer_enums import (
+    CalculationMethod,
+    HighLatitudeRule,
+    Madhab,
+    PrayerAdjustment,
+    PrayerTime,
+    PrayerTimeOption,
+)
 
 if TYPE_CHECKING:
     from collections.abc import Mapping

@@ -17,8 +17,8 @@ from .const import (
     DOMAIN,
     MADHAB,
 )
-from .enum import CalculationMethod, Madhab, PrayerTime, PrayerTimeOption
 from .options import get_calculation_method
+from .prayer_enums import CalculationMethod, Madhab, PrayerTime, PrayerTimeOption
 
 if TYPE_CHECKING:
     from collections.abc import Mapping

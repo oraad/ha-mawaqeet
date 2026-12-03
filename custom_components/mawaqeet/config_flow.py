@@ -38,7 +38,8 @@ from .const import (
     MADHAB,
     REMINDER_ENABLED,
 )
-from .enum import (
+from .options import get_calculation_method, migrate_options
+from .prayer_enums import (
     REMINDER_SCHEDULE_PRAYERS,
     CalculationMethod,
     HighLatitudeRule,
@@ -46,7 +47,6 @@ from .enum import (
     PrayerAdjustment,
     prayer_reminder_minutes_key,
 )
-from .options import get_calculation_method, migrate_options
 from .preview import async_setup_preview
 
 REMINDER_MINUTES_SELECTOR = NumberSelector(

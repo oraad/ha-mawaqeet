@@ -7,8 +7,8 @@ from typing import TYPE_CHECKING, Any
 from homeassistant.components.diagnostics import async_redact_data
 from homeassistant.const import CONF_LATITUDE, CONF_LOCATION, CONF_LONGITUDE
 
-from .enum import REMINDER_SCHEDULE_PRAYERS
 from .options import get_calculation_method
+from .prayer_enums import REMINDER_SCHEDULE_PRAYERS
 
 if TYPE_CHECKING:
     from .data import MawaqeetConfigEntry

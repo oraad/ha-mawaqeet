@@ -20,7 +20,10 @@ from custom_components.mawaqeet.const import (
 )
 from custom_components.mawaqeet.coordinator import MawaqeetDataUpdateCoordinator
 from custom_components.mawaqeet.data import MawaqeetRuntimeData
-from custom_components.mawaqeet.enum import PrayerTime, prayer_reminder_minutes_key
+from custom_components.mawaqeet.prayer_enums import (
+    PrayerTime,
+    prayer_reminder_minutes_key,
+)
 
 
 async def test_prayer_times_computed(hass: HomeAssistant) -> None:

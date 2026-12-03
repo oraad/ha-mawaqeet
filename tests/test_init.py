@@ -13,8 +13,11 @@ from custom_components.mawaqeet.const import (
     MADHAB,
     REMINDER_MINUTES,
 )
-from custom_components.mawaqeet.enum import PrayerTime, prayer_reminder_minutes_key
 from custom_components.mawaqeet.frontend import CARD_URL
+from custom_components.mawaqeet.prayer_enums import (
+    PrayerTime,
+    prayer_reminder_minutes_key,
+)
 
 
 async def test_frontend_registration(hass: HomeAssistant) -> None:

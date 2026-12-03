@@ -12,7 +12,7 @@ from homeassistant.components.sensor.const import SensorDeviceClass
 from homeassistant.const import EntityCategory
 
 from .entity import MawaqeetEntity
-from .enum import PrayerTime, PrayerTimeOption
+from .prayer_enums import PrayerTime, PrayerTimeOption
 
 if TYPE_CHECKING:
     from datetime import datetime
