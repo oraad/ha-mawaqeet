@@ -2,14 +2,14 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 from homeassistant.components.sensor import (
     SensorEntity,
     SensorEntityDescription,
 )
 from homeassistant.components.sensor.const import SensorDeviceClass
-from homeassistant.const import EntityCategory
+from homeassistant.const import EntityCategory, UnitOfTime
 
 from .entity import MawaqeetEntity
 from .prayer_enums import PrayerTime, PrayerTimeOption
@@ -86,8 +86,8 @@ ENTITY_DESCRIPTIONS = (
     SensorEntityDescription(
         key=PrayerTimeOption.NIGHT_LENGTH,
         translation_key=PrayerTimeOption.NIGHT_LENGTH,
-        native_unit_of_measurement="ms",
-        suggested_unit_of_measurement="h",
+        native_unit_of_measurement=UnitOfTime.MILLISECONDS,
+        suggested_unit_of_measurement=UnitOfTime.HOURS,
         device_class=SensorDeviceClass.DURATION,
         entity_category=EntityCategory.DIAGNOSTIC,
         entity_registry_enabled_default=False,
@@ -95,8 +95,8 @@ ENTITY_DESCRIPTIONS = (
     SensorEntityDescription(
         key=PrayerTimeOption.NIGHT_DURATION,
         translation_key=PrayerTimeOption.NIGHT_DURATION,
-        native_unit_of_measurement="s",
-        suggested_unit_of_measurement="h",
+        native_unit_of_measurement=UnitOfTime.SECONDS,
+        suggested_unit_of_measurement=UnitOfTime.HOURS,
         device_class=SensorDeviceClass.DURATION,
         entity_category=EntityCategory.DIAGNOSTIC,
         entity_registry_enabled_default=False,
@@ -133,9 +133,10 @@ class MawaqeetSensor(MawaqeetEntity, SensorEntity):
         self.entity_description = entity_description
 
     @property
-    def native_value(self) -> datetime | Any | None:
+    def native_value(self) -> datetime | str | float | None:
         """Return the native value of the sensor."""
         key = self.entity_description.key
+        value: datetime | str | float | None = None
         if key in PrayerTime:
             prayer_time = PrayerTime(key)
             value = self.coordinator.data["prayer_times"].get(prayer_time)

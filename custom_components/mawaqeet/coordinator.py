@@ -33,6 +33,8 @@ from .prayer_enums import (
 )
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
     from .data import MawaqeetConfigEntry
 
 
@@ -136,7 +138,9 @@ class MawaqeetDataUpdateCoordinator(DataUpdateCoordinator[MawaqeetData]):
             self._prayer_event_data(trigger_type, prayer),
         )
 
-    def _async_fire_prayer_event(self, trigger_type: str, prayer: str) -> Any:
+    def _async_fire_prayer_event(
+        self, trigger_type: str, prayer: str
+    ) -> Callable[[datetime], None]:
         """Return a callback that builds event data at fire time."""
 
         @callback
