@@ -3,6 +3,8 @@ import {
   extractPrayerKey,
   findCurrentPrayer,
   findNextPrayer,
+  formatPrayerLabel,
+  formatTime,
   PRAYER_DEFAULT_ICONS,
   resolvePrayerEntities,
   resolvePrayerIcon,
@@ -232,5 +234,56 @@ describe("findCurrentPrayer", () => {
     const prayers = resolvePrayerEntities(hass, DEVICE);
     const now = new Date(iso(16, 0));
     expect(findCurrentPrayer(prayers, now)?.prayer_key).toBe("asr");
+  });
+});
+
+describe("formatTime", () => {
+  const instant = new Date("2026-03-10T12:00:00Z");
+
+  it("uses the server time zone when the profile asks for it", () => {
+    const hass = mockHass({}, {});
+    hass.locale.time_zone = "server";
+    hass.config = { time_zone: "Asia/Tokyo" };
+    expect(formatTime(instant, hass, "24")).toBe("21:00");
+  });
+
+  it("uses the browser time zone for local", () => {
+    const hass = mockHass({}, {});
+    hass.locale.time_zone = "local";
+    hass.config = { time_zone: "Asia/Tokyo" };
+    const browser = new Intl.DateTimeFormat("en", {
+      hour: "numeric",
+      minute: "2-digit",
+      hour12: false,
+    }).format(instant);
+    expect(formatTime(instant, hass, "24")).toBe(browser);
+  });
+});
+
+describe("formatPrayerLabel", () => {
+  const entry = {
+    entity_id: "sensor.x_fajr",
+    platform: "mawaqeet",
+    translation_key: "fajr",
+  };
+  const state = {
+    entity_id: "sensor.x_fajr",
+    state: "2026-03-10T04:00:00Z",
+    attributes: { friendly_name: "Home Fajr" },
+    last_changed: "",
+  };
+
+  it("prefers hass.formatEntityName when available", () => {
+    const hass = mockHass({}, {});
+    hass.formatEntityName = () => "الفجر";
+    expect(formatPrayerLabel(hass, entry, state)).toBe("الفجر");
+  });
+
+  it("falls back to translations and friendly name", () => {
+    const hass = mockHass({}, {});
+    hass.localize = (key) =>
+      key === "component.mawaqeet.entity.sensor.fajr.name" ? "Fajr" : key;
+    expect(formatPrayerLabel(hass, entry, state)).toBe("Fajr");
+    expect(formatPrayerLabel(mockHass({}, {}), entry, state)).toBe("Home Fajr");
   });
 });

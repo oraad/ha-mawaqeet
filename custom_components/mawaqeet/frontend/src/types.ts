@@ -12,8 +12,18 @@ export interface HomeAssistant {
     language: string;
     number_format: string;
     time_format: string;
+    /** "local" (browser) or "server" (use config.time_zone). */
+    time_zone?: string;
+  };
+  config?: {
+    time_zone?: string;
   };
   formatEntityState: (stateObj: HassEntity) => string;
+  /** Present on recent Home Assistant frontends. */
+  formatEntityName?: (
+    stateObj: HassEntity,
+    name?: string | { type: string; text?: string },
+  ) => string;
   localize: (key: string) => string;
 }
 

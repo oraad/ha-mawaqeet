@@ -177,6 +177,12 @@ export function formatPrayerLabel(
   entry: EntityRegistryEntry,
   state: HassEntity,
 ): string {
+  if (typeof hass.formatEntityName === "function") {
+    const name = hass.formatEntityName(state, { type: "entity" });
+    if (name) {
+      return name;
+    }
+  }
   if (entry.translation_key) {
     const key = `component.mawaqeet.entity.sensor.${entry.translation_key}.name`;
     const localized = hass.localize?.(key);
@@ -195,10 +201,14 @@ export function formatTime(
   const use12 =
     timeFormat === "12" ||
     (timeFormat === "system" && hass.locale?.time_format === "12");
+  // Honor the profile "time zone" setting: "server" uses the HA server zone.
+  const timeZone =
+    hass.locale?.time_zone === "server" ? hass.config?.time_zone : undefined;
   return new Intl.DateTimeFormat(hass.locale?.language || undefined, {
     hour: "numeric",
     minute: "2-digit",
     hour12: use12,
+    ...(timeZone ? { timeZone } : {}),
   }).format(date);
 }
 

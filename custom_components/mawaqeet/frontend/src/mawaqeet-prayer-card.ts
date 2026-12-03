@@ -22,6 +22,8 @@ declare global {
       name: string;
       description: string;
       preview?: boolean;
+      documentationURL?: string;
+      getEntitySuggestion?: typeof getEntitySuggestion;
     }>;
   }
 }
@@ -313,6 +315,24 @@ const EDITOR_LABELS: Record<string, string> = {
   last_third: "Last Third",
 };
 
+/** Suggest this card for entities of the Mawaqeet integration. */
+export function getEntitySuggestion(
+  hass: HomeAssistant,
+  entityId: string,
+): { config: MawaqeetCardConfig } | null {
+  const entry = hass.entities?.[entityId];
+  if (entry?.platform !== "mawaqeet" || !entry.device_id) {
+    return null;
+  }
+  return {
+    config: {
+      type: "custom:mawaqeet-prayer-card",
+      device: entry.device_id,
+      layout: "next",
+    },
+  };
+}
+
 if (typeof window !== "undefined") {
   window.customCards = window.customCards || [];
   window.customCards.push({
@@ -320,5 +340,7 @@ if (typeof window !== "undefined") {
     name: "Mawaqeet Prayer",
     description: "Prayer times from a Mawaqeet location device",
     preview: true,
+    documentationURL: "https://github.com/oraad/ha-mawaqeet",
+    getEntitySuggestion,
   });
 }
