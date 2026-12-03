@@ -25,6 +25,9 @@ jobs:
     name: Pytest (HA ${{ matrix.ha-version }})
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    # The "latest" leg tracks Home Assistant releases ahead of the pinned floor and
+    # must not block merges; the "pinned" leg stays required.
+    continue-on-error: ${{ matrix.ha-version == 'latest' }}
     strategy:
       fail-fast: false
       matrix:

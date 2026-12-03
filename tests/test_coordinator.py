@@ -220,6 +220,7 @@ async def test_failed_refresh_keeps_timers_and_retries(
     assert coordinator.last_update_success is False
     # Existing timers are kept, not torn down before computing.
     assert coordinator._event_unsubs == timers_before
+    assert coordinator._retry_unsub is not None
 
     # A retry happens without any external trigger and recovers.
     freezer.tick(timedelta(minutes=6))
@@ -227,6 +228,7 @@ async def test_failed_refresh_keeps_timers_and_retries(
     await hass.async_block_till_done()
 
     assert coordinator.last_update_success is True
+    assert coordinator._retry_unsub is None
     assert coordinator._event_unsubs
     assert coordinator._event_unsubs != timers_before
 
@@ -322,3 +324,22 @@ async def test_dst_day_timers_fire_at_local_prayer_times(
     await hass.async_block_till_done()
     dhuhr_events = dhuhr_time_events()
     assert len(dhuhr_events) == 1
+
+
+async def test_device_id_falls_back_to_legacy_registry_lookup(
+    hass: HomeAssistant,
+) -> None:
+    """Home Assistant without async_get_device_by_identifier uses the old call."""
+    entry = _london_entry(hass)
+    coordinator = MawaqeetDataUpdateCoordinator(hass, entry)
+
+    class LegacyRegistry:
+        def async_get_device(self, identifiers: set[tuple[str, str]]) -> object:
+            assert identifiers == {(DOMAIN, entry.entry_id)}
+            return type("Device", (), {"id": "legacy-device"})()
+
+    with patch(
+        "custom_components.mawaqeet.coordinator.dr.async_get",
+        return_value=LegacyRegistry(),
+    ):
+        assert coordinator.device_id == "legacy-device"
