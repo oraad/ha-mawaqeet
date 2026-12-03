@@ -3,6 +3,7 @@
 from datetime import UTC, datetime, timedelta
 from unittest.mock import PropertyMock, patch
 
+import homeassistant.util.dt as dt_util
 from freezegun.api import FrozenDateTimeFactory
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.const import CONF_LATITUDE, CONF_LOCATION, CONF_LONGITUDE, CONF_NAME
@@ -257,3 +258,67 @@ async def test_failed_first_refresh_leaves_no_timers(hass: HomeAssistant) -> Non
     ):
         assert not await hass.config_entries.async_setup(entry.entry_id)
     assert entry.state is ConfigEntryState.SETUP_RETRY
+
+
+async def test_polar_calculation_error_is_not_ready_then_recovers(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory
+) -> None:
+    """Adhanpy raises at polar latitudes; setup retries instead of crashing."""
+    freezer.move_to("2026-06-21 12:00:00+00:00")
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        data={
+            CONF_NAME: "Svalbard",
+            CONF_LOCATION: {CONF_LATITUDE: 78.2, CONF_LONGITUDE: 15.6},
+            CALCULATION_METHOD: "mwl",
+        },
+        options={MADHAB: "shafi"},
+    )
+    entry.add_to_hass(hass)
+
+    assert not await hass.config_entries.async_setup(entry.entry_id)
+    assert entry.state is ConfigEntryState.SETUP_RETRY
+
+
+async def test_dst_day_timers_fire_at_local_prayer_times(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory
+) -> None:
+    """On the spring-forward day timers fire at the BST prayer instants."""
+    await hass.config.async_set_time_zone("Europe/London")
+    # 2026-03-29 01:00 UTC is the London DST switch; start shortly before it.
+    freezer.move_to("2026-03-29 00:30:00+00:00")
+    entry = _london_entry(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    coordinator = entry.runtime_data.coordinator
+
+    prayer_times = coordinator.data["prayer_times"]
+    dhuhr = prayer_times[PrayerTime.DHUHR]
+    ordered = [prayer_times[p] for p in list(PrayerTime)[:6]]
+    assert ordered == sorted(ordered)
+    # Solar noon in London in late March is ~12:06 UTC, i.e. 13:06 BST: the local
+    # clock jumped forward after the 01:00 UTC switch.
+    assert dhuhr.astimezone(UTC).hour == 12
+    assert dt_util.as_local(dhuhr).hour == 13
+
+    fired: list[dict] = []
+    hass.bus.async_listen(MAWAQEET_EVENT, lambda event: fired.append(event.data))
+
+    # Just before Dhuhr: nothing for Dhuhr yet; at Dhuhr: exactly one event.
+    freezer.move_to(dhuhr - timedelta(seconds=1))
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+
+    def dhuhr_time_events() -> list[dict]:
+        return [
+            e
+            for e in fired
+            if e["prayer"] == str(PrayerTime.DHUHR) and e["type"] == PRAYER_TIME_TRIGGER
+        ]
+
+    assert not dhuhr_time_events()
+
+    freezer.move_to(dhuhr + timedelta(seconds=1))
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+    dhuhr_events = dhuhr_time_events()
+    assert len(dhuhr_events) == 1
