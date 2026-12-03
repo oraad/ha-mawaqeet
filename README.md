@@ -1,10 +1,12 @@
 # Mawaqeet
 
+<!-- ha-marketplace:exclude-start -->
 [![GitHub Release][releases-shield]][releases]
 [![GitHub Activity][commits-shield]][commits]
 [![License][license-shield]](LICENSE)
 
 [![Community Forum][forum-shield]][forum]
+<!-- ha-marketplace:exclude-end -->
 
 Home Assistant integration for Islamic prayer times (Mawaqeet), calculated locally for your location using [adhanpy](https://pypi.org/project/adhanpy/).
 
@@ -17,6 +19,9 @@ Home Assistant integration for Islamic prayer times (Mawaqeet), calculated local
 
 ## Installation
 
+After installing the integration, restart Home Assistant, then go to **Settings → Devices & services → Add integration** and search for **Mawaqeet**.
+
+<!-- ha-marketplace:exclude-start -->
 ### HACS (recommended)
 
 [![Open in HACS][hacs-badge]][hacs]
@@ -32,12 +37,15 @@ Requires [HACS](https://hacs.xyz/). If this repository is not listed yet, add `h
 2. Create `custom_components/mawaqeet/` if it does not exist.
 3. Copy the contents of [`custom_components/mawaqeet/`](custom_components/mawaqeet/) into that folder.
 4. Restart Home Assistant.
-5. Go to **Settings → Devices & services → Add integration** and search for **Mawaqeet**.
+5. Add the integration as described above.
+<!-- ha-marketplace:exclude-end -->
 
 ## Removal
 
 1. Go to **Settings → Devices & services**, open **Mawaqeet**, and delete each configured location.
+<!-- ha-marketplace:exclude-start -->
 2. If you installed manually, remove the `custom_components/mawaqeet` folder (or disable the HACS integration and restart).
+<!-- ha-marketplace:exclude-end -->
 3. Restart Home Assistant.
 
 ## Configuration
@@ -125,7 +133,7 @@ data:
 | --- | --- |
 | `mawaqeet.trigger_event` | Fire a prayer time or reminder event immediately (for testing automations) |
 
-**Fields:** `config_entry` (your Mawaqeet location), `trigger_type` (`prayer_time` or `prayer_reminder`), `prayer` (any prayer: `fajr`, `shuruq`, `dhuhr`, `asr`, `maghrib`, `ishaa`, `midnight`, `last_third`).
+**Fields:** `config_entry` (your Mawaqeet location), `trigger_type` (`prayer_time` or `prayer_reminder`), `prayer` (`fajr`, `shuruq`, `dhuhr`, `asr`, `maghrib`, `ishaa`, `midnight`, `last_third`; `prayer_reminder` accepts only `fajr` through `ishaa`, including `shuruq`).
 
 Example in **Developer Tools → Actions**:
 

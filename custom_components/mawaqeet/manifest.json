@@ -1,6 +1,9 @@
 {
   "domain": "mawaqeet",
   "name": "Mawaqeet",
+  "categories": [
+    "productivity_information.calendars_todos"
+  ],
   "codeowners": [
     "@oraad"
   ],
@@ -11,8 +14,12 @@
     "lovelace"
   ],
   "documentation": "https://github.com/oraad/ha-mawaqeet",
+  "integration_type": "service",
   "iot_class": "calculated",
   "issue_tracker": "https://github.com/oraad/ha-mawaqeet/issues",
+  "loggers": [
+    "adhanpy"
+  ],
   "quality_scale": "gold",
   "requirements": [
     "adhanpy==1.0.5"
