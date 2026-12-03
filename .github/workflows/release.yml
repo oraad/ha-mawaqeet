@@ -5,17 +5,25 @@ on:
     types:
       - "published"
 
-permissions: {}
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.release.tag_name }}
+  cancel-in-progress: false
 
 jobs:
   release:
     name: "Release"
     runs-on: "ubuntu-latest"
+    timeout-minutes: 10
     permissions:
       contents: write
     steps:
       - name: "Checkout the repository"
-        uses: actions/checkout@v7.0.0
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
 
       - name: "Adjust version number"
         shell: "bash"
@@ -38,6 +46,6 @@ jobs:
             -x "brand/src/*"
 
       - name: "Upload the ZIP file to the release"
-        uses: softprops/action-gh-release@v3.0.1
+        uses: softprops/action-gh-release@v3.0.5
         with:
           files: ${{ github.workspace }}/custom_components/mawaqeet/mawaqeet.zip
