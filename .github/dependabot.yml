@@ -1,15 +1,27 @@
-# https://docs.github.com/en/code-security/dependabot/dependabot-version-updates/configuration-options-for-the-dependabot.yml-file
+# https://docs.github.com/en/code-security/dependabot/working-with-dependabot/dependabot-options-reference
 version: 2
 updates:
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
       interval: "weekly"
+    groups:
+      github-actions:
+        patterns:
+          - "*"
 
   - package-ecosystem: "pip"
     directory: "/"
     schedule:
       interval: "weekly"
+    groups:
+      # Linters, type checker and test tooling arrive in one PR.
+      python-tooling:
+        patterns:
+          - "ruff"
+          - "mypy"
+          - "types-*"
+          - "pytest*"
     ignore:
       # Dependabot should not update Home Assistant as that should match the homeassistant key in hacs.json
       - dependency-name: "homeassistant"
@@ -22,3 +34,13 @@ updates:
       # Pillow is pinned by Home Assistant; raising the floor above that pin
       # breaks combined requirements.txt resolution (e.g. #53).
       - dependency-name: "Pillow"
+
+  - package-ecosystem: "npm"
+    directory: "/custom_components/mawaqeet/frontend"
+    schedule:
+      interval: "weekly"
+    groups:
+      frontend-dev-dependencies:
+        dependency-type: "development"
+        patterns:
+          - "*"
