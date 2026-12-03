@@ -11,6 +11,7 @@ from typing import TYPE_CHECKING
 
 from homeassistant.const import Platform
 from homeassistant.helpers import config_validation as cv
+from homeassistant.helpers.start import async_at_started
 
 from . import frontend
 from .const import DOMAIN
@@ -24,14 +25,12 @@ from .options import (
 from .service import async_setup_services
 
 if TYPE_CHECKING:
-    from homeassistant.core import Event, HomeAssistant
+    from homeassistant.core import HomeAssistant
     from homeassistant.helpers.typing import ConfigType
 
     from .data import MawaqeetConfigEntry
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
-
-PARALLEL_UPDATES = 1
 
 PLATFORMS: list[Platform] = [
     Platform.SENSOR,
@@ -51,18 +50,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: MawaqeetConfigEntry) -> 
     """Set up this integration using UI."""
     await frontend.async_register_static_path(hass)
 
-    if hass.is_running:
+    async def _register_lovelace_on_started(_hass: HomeAssistant) -> None:
         await frontend.async_register_lovelace_resource(hass)
-    else:
 
-        async def _register_lovelace_on_started(_event: Event) -> None:
-            await frontend.async_register_lovelace_resource(hass)
-
-        entry.async_on_unload(
-            hass.bus.async_listen_once(
-                "homeassistant_started", _register_lovelace_on_started
-            )
-        )
+    # Runs now when Home Assistant has started, otherwise once it has.
+    entry.async_on_unload(async_at_started(hass, _register_lovelace_on_started))
 
     migrate_calculation_method(hass, entry)
 
