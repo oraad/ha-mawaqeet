@@ -12,7 +12,6 @@ from homeassistant.const import (
     CONF_TYPE,
 )
 from homeassistant.core import Context, HomeAssistant
-from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.trigger import TriggerInfo
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
@@ -30,6 +29,8 @@ from custom_components.mawaqeet.device_trigger import (
 )
 from custom_components.mawaqeet.prayer_enums import PrayerTime
 
+from .helpers import get_device
+
 
 async def test_get_triggers(hass: HomeAssistant) -> None:
     """Test device exposes prayer time and reminder triggers."""
@@ -44,8 +45,7 @@ async def test_get_triggers(hass: HomeAssistant) -> None:
     entry.add_to_hass(hass)
     assert await hass.config_entries.async_setup(entry.entry_id)
 
-    device_registry = dr.async_get(hass)
-    device = device_registry.async_get_device(identifiers={(DOMAIN, entry.entry_id)})
+    device = get_device(hass, entry)
     assert device is not None
 
     triggers = await async_get_triggers(hass, device.id)
@@ -70,8 +70,7 @@ async def test_attach_trigger_fires(hass: HomeAssistant) -> None:
     entry.add_to_hass(hass)
     assert await hass.config_entries.async_setup(entry.entry_id)
 
-    device_registry = dr.async_get(hass)
-    device = device_registry.async_get_device(identifiers={(DOMAIN, entry.entry_id)})
+    device = get_device(hass, entry)
     assert device is not None
 
     fired = asyncio.Event()

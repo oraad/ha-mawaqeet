@@ -53,11 +53,16 @@ class MawaqeetDataUpdateCoordinator(DataUpdateCoordinator[MawaqeetData]):
     def device_id(self) -> str | None:
         """Return the device registry id for this config entry."""
         device_registry = dr.async_get(self.hass)
-        if device_entry := device_registry.async_get_device(
-            identifiers={(DOMAIN, self.config_entry.entry_id)}
-        ):
-            return device_entry.id
-        return None
+        entry_id = self.config_entry.entry_id
+        identifier = (DOMAIN, entry_id)
+        if hasattr(device_registry, "async_get_device_by_identifier"):
+            # Home Assistant 2026.x+: identifiers are unique per config entry only.
+            device_entry = device_registry.async_get_device_by_identifier(
+                identifier, config_entry_id=entry_id
+            )
+        else:
+            device_entry = device_registry.async_get_device(identifiers={identifier})
+        return device_entry.id if device_entry else None
 
     def _get_reminder_minutes(self, prayer: PrayerTime) -> int:
         """Return reminder lead time in minutes for a prayer."""
