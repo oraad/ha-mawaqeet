@@ -284,9 +284,7 @@
                             "dhuhr": "Dhuhr",
                             "asr": "Asr",
                             "maghrib": "Maghrib",
-                            "ishaa": "Ishaa",
-                            "midnight": "Midnight",
-                            "last_third": "Last Third"
+                            "ishaa": "Ishaa"
                         }
                     }
                 }
