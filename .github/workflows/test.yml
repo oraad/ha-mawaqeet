@@ -65,10 +65,13 @@ jobs:
       - name: Upgrade Home Assistant stack to latest
         if: matrix.ha-version == 'latest'
         run: |
-          python3 -m pip install -U \
-            homeassistant \
-            home-assistant-frontend \
-            pytest-homeassistant-custom-component
+          # The newest PHACC pins an exact (older) Home Assistant, so asking pip for
+          # all three at once is unsatisfiable and backtracks to an ancient PHACC
+          # (pytest 6.2.2, which cannot run on Python 3.14). Install PHACC first, then
+          # move Home Assistant past its pin on purpose: pip only warns about the
+          # conflict, and this leg exists to catch breakage from newer releases.
+          python3 -m pip install -U pytest-homeassistant-custom-component
+          python3 -m pip install -U homeassistant home-assistant-frontend
 
       - name: Report Home Assistant version
         run: |

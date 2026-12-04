@@ -87,10 +87,10 @@ jobs:
 
       - name: Upgrade Home Assistant stack to latest
         run: |
-          python3 -m pip install -U \
-            homeassistant \
-            home-assistant-frontend \
-            pytest-homeassistant-custom-component
+          # PHACC pins an exact (older) Home Assistant; install it first, then
+          # upgrade Home Assistant past that pin (see test.yml).
+          python3 -m pip install -U pytest-homeassistant-custom-component
+          python3 -m pip install -U homeassistant home-assistant-frontend
 
       - name: Report Home Assistant version
         run: |
