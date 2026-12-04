@@ -85,12 +85,11 @@ jobs:
       - name: Install test requirements
         run: python3 -m pip install -r requirements-test.txt pytest-cov
 
-      - name: Upgrade Home Assistant stack to latest
+      - name: Install the latest Home Assistant test stack
         run: |
-          # PHACC pins an exact (older) Home Assistant; install it first, then
-          # upgrade Home Assistant past that pin (see test.yml).
+          # "Latest" is the newest Home Assistant that PHACC supports (it pins an exact
+          # release); see test.yml.
           python3 -m pip install -U pytest-homeassistant-custom-component
-          python3 -m pip install -U homeassistant home-assistant-frontend
 
       - name: Report Home Assistant version
         run: |
