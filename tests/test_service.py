@@ -108,7 +108,7 @@ async def test_trigger_event_rejects_unknown_config_entry(hass: HomeAssistant) -
     entry.add_to_hass(hass)
     assert await hass.config_entries.async_setup(entry.entry_id)
 
-    with pytest.raises(ServiceValidationError, match="not found"):
+    with pytest.raises(ServiceValidationError) as exc_info:
         await hass.services.async_call(
             DOMAIN,
             "trigger_event",
@@ -119,6 +119,10 @@ async def test_trigger_event_rejects_unknown_config_entry(hass: HomeAssistant) -
             },
             blocking=True,
         )
+    assert exc_info.value.translation_domain == DOMAIN
+    assert exc_info.value.translation_key == "config_entry_not_found"
+    assert exc_info.value.translation_placeholders == {"entry_id": "missing-entry-id"}
+    assert "missing-entry-id" in str(exc_info.value)
 
 
 async def test_trigger_event_requires_loaded_entry(hass: HomeAssistant) -> None:
@@ -134,7 +138,7 @@ async def test_trigger_event_requires_loaded_entry(hass: HomeAssistant) -> None:
     assert await hass.config_entries.async_unload(entry.entry_id)
     assert entry.state == ConfigEntryState.NOT_LOADED
 
-    with pytest.raises(ServiceValidationError, match="not loaded"):
+    with pytest.raises(ServiceValidationError) as exc_info:
         await hass.services.async_call(
             DOMAIN,
             "trigger_event",
@@ -145,3 +149,48 @@ async def test_trigger_event_requires_loaded_entry(hass: HomeAssistant) -> None:
             },
             blocking=True,
         )
+    assert exc_info.value.translation_domain == DOMAIN
+    assert exc_info.value.translation_key == "config_entry_not_loaded"
+    assert "not loaded" in str(exc_info.value)
+
+
+@pytest.mark.parametrize("prayer", ["midnight", "last_third"])
+async def test_trigger_reminder_rejects_unschedulable_prayer(
+    hass: HomeAssistant, prayer: str
+) -> None:
+    """Reminders only exist for the schedulable prayers."""
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        title="Home",
+        data=_entry_data(),
+        options={MADHAB: "shafi"},
+    )
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+
+    with pytest.raises(ServiceValidationError) as exc_info:
+        await hass.services.async_call(
+            DOMAIN,
+            "trigger_event",
+            {
+                CONF_CONFIG_ENTRY: entry.entry_id,
+                CONF_TRIGGER_TYPE: PRAYER_REMINDER_TRIGGER,
+                PRAYER: prayer,
+            },
+            blocking=True,
+        )
+    assert exc_info.value.translation_domain == DOMAIN
+    assert exc_info.value.translation_key == "reminder_prayer_not_supported"
+    assert exc_info.value.translation_placeholders == {"prayer": prayer}
+
+    # The same prayers remain valid for prayer_time events.
+    await hass.services.async_call(
+        DOMAIN,
+        "trigger_event",
+        {
+            CONF_CONFIG_ENTRY: entry.entry_id,
+            CONF_TRIGGER_TYPE: PRAYER_TIME_TRIGGER,
+            PRAYER: prayer,
+        },
+        blocking=True,
+    )

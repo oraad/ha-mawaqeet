@@ -280,6 +280,7 @@ def _scaled_text_svg(
     path_d: str,
     path_height: float,
     target_height: float,
+    *,
     x: float,
     y_baseline: float,
     fill: str,
@@ -343,17 +344,17 @@ def _build_logo(
         latin_path,
         latin_h,
         LATIN_HEIGHT,
-        TEXT_X,
-        LATIN_Y,
-        fill,
+        x=TEXT_X,
+        y_baseline=LATIN_Y,
+        fill=fill,
     )
     arabic_svg = _scaled_text_svg(
         arabic_path,
         arabic_h,
         ARABIC_HEIGHT,
-        arabic_x,
-        ARABIC_Y,
-        fill,
+        x=arabic_x,
+        y_baseline=ARABIC_Y,
+        fill=fill,
     )
 
     viewbox = _logo_viewbox(latin_block_w, arabic_block_w)

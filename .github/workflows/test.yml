@@ -14,7 +14,8 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
-permissions: {}
+permissions:
+  contents: read
 
 env:
   PIP_DISABLE_PIP_VERSION_CHECK: "1"
@@ -25,13 +26,18 @@ jobs:
     name: Pytest (HA ${{ matrix.ha-version }})
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    # The "latest" leg tracks Home Assistant releases ahead of the pinned floor and
+    # must not block merges; the "pinned" leg stays required.
+    continue-on-error: ${{ matrix.ha-version == 'latest' }}
     strategy:
       fail-fast: false
       matrix:
         ha-version: [pinned, latest]
     steps:
       - name: Checkout the repository
-        uses: actions/checkout@v7.0.0
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Read pinned Home Assistant version
         id: ha_pin
@@ -40,7 +46,7 @@ jobs:
           echo "version=${version}" >> "$GITHUB_OUTPUT"
 
       - name: Set up Python
-        uses: actions/setup-python@v6.3.0
+        uses: actions/setup-python@v7.1.0
         with:
           python-version: "3.14"
 
@@ -56,13 +62,15 @@ jobs:
       - name: Install test requirements
         run: python3 -m pip install -r requirements-test.txt pytest-cov
 
-      - name: Upgrade Home Assistant stack to latest
+      - name: Install the latest Home Assistant test stack
         if: matrix.ha-version == 'latest'
         run: |
-          python3 -m pip install -U \
-            homeassistant \
-            home-assistant-frontend \
-            pytest-homeassistant-custom-component
+          # The newest pytest-homeassistant-custom-component (PHACC) pins an exact
+          # Home Assistant release, so "latest" means the newest release PHACC supports.
+          # Upgrading homeassistant beyond that pin breaks the plugin (it imports httpx
+          # before Home Assistant installs its alias) and, in one pip command, makes
+          # resolution backtrack to a 2021 PHACC that pins pytest 6.2.2.
+          python3 -m pip install -U pytest-homeassistant-custom-component
 
       - name: Report Home Assistant version
         run: |

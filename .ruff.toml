@@ -14,6 +14,7 @@ ignore = [
     "COM812", # incompatible with formatter
     "ISC001", # incompatible with formatter
     "EXE002", # executable bit noise on Windows/Docker bind mounts
+    "CPY001", # copyright header per file; not enforced by Home Assistant core either
 ]
 
 [lint.flake8-pytest-style]

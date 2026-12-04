@@ -15,7 +15,8 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
-permissions: {}
+permissions:
+  contents: read
 
 env:
   PIP_DISABLE_PIP_VERSION_CHECK: "1"
@@ -31,10 +32,12 @@ jobs:
         working-directory: custom_components/mawaqeet/frontend
     steps:
       - name: Checkout the repository
-        uses: actions/checkout@v7.0.0
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Set up Node
-        uses: actions/setup-node@v6.4.0
+        uses: actions/setup-node@v7.2.0
         with:
           node-version: "24"
           cache: npm
@@ -60,10 +63,12 @@ jobs:
     timeout-minutes: 15
     steps:
       - name: Checkout the repository
-        uses: actions/checkout@v7.0.0
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Set up Python
-        uses: actions/setup-python@v6.3.0
+        uses: actions/setup-python@v7.1.0
         with:
           python-version: "3.14"
 
@@ -80,12 +85,11 @@ jobs:
       - name: Install test requirements
         run: python3 -m pip install -r requirements-test.txt pytest-cov
 
-      - name: Upgrade Home Assistant stack to latest
+      - name: Install the latest Home Assistant test stack
         run: |
-          python3 -m pip install -U \
-            homeassistant \
-            home-assistant-frontend \
-            pytest-homeassistant-custom-component
+          # "Latest" is the newest Home Assistant that PHACC supports (it pins an exact
+          # release); see test.yml.
+          python3 -m pip install -U pytest-homeassistant-custom-component
 
       - name: Report Home Assistant version
         run: |

@@ -3,12 +3,16 @@
 from adhanpy.calculation.Madhab import Madhab as AdhanMadhab
 
 from custom_components.mawaqeet.calculation_method import PrayerAdjustments
-from custom_components.mawaqeet.enum import CalculationMethod, HighLatitudeRule, Madhab
 from custom_components.mawaqeet.mapper import (
     CalculationMethodMapper,
     HighLatitudeRuleMapper,
     MadhabMapper,
     PrayerAdjustmentMapper,
+)
+from custom_components.mawaqeet.prayer_enums import (
+    CalculationMethod,
+    HighLatitudeRule,
+    Madhab,
 )
 
 

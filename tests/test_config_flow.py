@@ -1,5 +1,6 @@
 """Test config flow."""
 
+import pytest
 from homeassistant import config_entries
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.const import CONF_LATITUDE, CONF_LOCATION, CONF_LONGITUDE, CONF_NAME
@@ -17,8 +18,14 @@ from custom_components.mawaqeet.const import (
     ISHAA_ANGLE,
     ISHAA_INTERVAL,
     MADHAB,
+    REMINDER_ENABLED,
 )
-from custom_components.mawaqeet.enum import CalculationMethod, PrayerTime
+from custom_components.mawaqeet.prayer_enums import (
+    REMINDER_SCHEDULE_PRAYERS,
+    CalculationMethod,
+    PrayerTime,
+    prayer_reminder_minutes_key,
+)
 
 
 def _location_unique_id(latitude: float, longitude: float) -> str:
@@ -123,6 +130,7 @@ async def test_reconfigure_flow(hass: HomeAssistant) -> None:
     assert result["type"] == FlowResultType.ABORT
     assert result["reason"] == "reconfigure_successful"
     assert entry.data[CONF_NAME] == "NYC"
+    assert entry.title == "NYC"
     assert entry.data[CONF_LOCATION] == new_location
     assert CALCULATION_METHOD not in entry.data
     assert entry.options[CALCULATION_METHOD] == "mwl"
@@ -354,3 +362,38 @@ def test_adjustment_schema_includes_high_latitude_for_preset() -> None:
     schema = _build_adjustment_schema("mwl")
     assert HIGH_LATITUDE_RULE in schema.schema
     assert FAJR_ANGLE not in schema.schema
+
+
+async def test_reminder_minutes_hidden_unless_reminders_enabled(
+    hass: HomeAssistant,
+) -> None:
+    """Reminder minutes are conditional on reminders where HA supports it."""
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        title="Home",
+        data={
+            CONF_NAME: "Home",
+            CONF_LOCATION: {CONF_LATITUDE: 51.5, CONF_LONGITUDE: -0.12},
+        },
+        options={CALCULATION_METHOD: "mwl", MADHAB: "shafi"},
+    )
+    entry.add_to_hass(hass)
+
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], {CALCULATION_METHOD: "mwl"}
+    )
+    assert result["step_id"] == "adjustment"
+
+    markers = {
+        str(key): key
+        for key in result["data_schema"].schema
+        if str(key).endswith("_reminder_minutes")
+    }
+    assert set(markers) == {
+        prayer_reminder_minutes_key(prayer) for prayer in REMINDER_SCHEDULE_PRAYERS
+    }
+    if not hasattr(next(iter(markers.values())), "visible"):
+        pytest.skip("Home Assistant without conditional field visibility")
+    for marker in markers.values():
+        assert marker.visible == {"field": REMINDER_ENABLED, "value": True}

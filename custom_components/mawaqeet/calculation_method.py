@@ -13,7 +13,7 @@ from .const import (
     METHOD_ADJUSTMENTS,
     SHURUQ,
 )
-from .enum import CalculationMethod
+from .prayer_enums import CalculationMethod
 
 
 @dataclass(frozen=True)

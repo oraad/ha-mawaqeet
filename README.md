@@ -1,89 +1,186 @@
 # Mawaqeet
 
+<!-- ha-marketplace:exclude-start -->
 [![GitHub Release][releases-shield]][releases]
 [![GitHub Activity][commits-shield]][commits]
 [![License][license-shield]](LICENSE)
 
 [![Community Forum][forum-shield]][forum]
 
-Home Assistant integration for Islamic prayer times (Mawaqeet), calculated locally for your location using [adhanpy](https://pypi.org/project/adhanpy/).
+[![Open your Home Assistant instance and open a repository in the Marketplace.][hacs-badge]][hacs]
+<!-- ha-marketplace:exclude-end -->
 
-**Platforms**
+The Mawaqeet integration provides Islamic prayer times (Fajr, Shuruq, Dhuhr, Asr, Maghrib, Ishaa, Midnight and Last Third) for a location you choose. Times are calculated locally in Home Assistant with the [adhanpy](https://pypi.org/project/adhanpy/) library, so no cloud service or account is needed. The integration also fires events at each prayer time and, optionally, shortly before it, and it includes its own dashboard card.
 
-| Platform | Description |
-| -- | -- |
-| `sensor` | Prayer timestamps (Fajr, Shuruq, Dhuhr, Asr, Maghrib, Ishaa, Midnight, Last Third) and diagnostic sensors |
-| `event` | Latest prayer time and latest prayer reminder events |
+A typical use is to play the adhan on your speakers at prayer time with one of the included blueprints.
 
+<!-- ha-marketplace:exclude-start -->
 ## Installation
 
-### HACS (recommended)
+Mawaqeet is installed from the Home Assistant Marketplace. The Marketplace is built into Home Assistant 2026.11 and later. No separate card install is needed: the dashboard card is bundled with the integration.
 
-[![Open in HACS][hacs-badge]][hacs]
+### Marketplace (Home Assistant 2026.11 or newer)
 
-Requires [HACS](https://hacs.xyz/). If this repository is not listed yet, add `https://github.com/oraad/ha-mawaqeet` as a [custom repository](https://hacs.xyz/docs/faq/custom_repositories/) (category: **Integration**), then use the button above.
+1. Select this button: [![Open your Home Assistant instance and open a repository in the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=oraad&repository=ha-mawaqeet&category=integration)
+   Or go to **Settings** > **Marketplace**. If Mawaqeet is not listed, add `oraad/ha-mawaqeet` as a repository with category **Integration**.
+2. Install **Mawaqeet**.
+3. Restart Home Assistant if it asks you to.
+4. Continue with [Configuration](#configuration).
 
-1. Install **Mawaqeet** from the HACS Integrations tab.
-2. Restart Home Assistant.
+### HACS (Home Assistant older than 2026.11)
+
+1. Install [HACS](https://hacs.xyz/) if you do not have it yet. Home Assistant 2026.11 and later block the HACS custom integration and use the Marketplace instead.
+2. Select the badge at the top of this page, or add `https://github.com/oraad/ha-mawaqeet` in HACS as a [custom repository](https://hacs.xyz/docs/faq/custom_repositories/) with type **Integration**.
+3. Install **Mawaqeet** and restart Home Assistant.
+4. Continue with [Configuration](#configuration).
 
 ### Manual
 
-1. Open your Home Assistant configuration directory (where `configuration.yaml` lives).
-2. Create `custom_components/mawaqeet/` if it does not exist.
-3. Copy the contents of [`custom_components/mawaqeet/`](custom_components/mawaqeet/) into that folder.
-4. Restart Home Assistant.
-5. Go to **Settings → Devices & services → Add integration** and search for **Mawaqeet**.
-
-## Removal
-
-1. Go to **Settings → Devices & services**, open **Mawaqeet**, and delete each configured location.
-2. If you installed manually, remove the `custom_components/mawaqeet` folder (or disable the HACS integration and restart).
+1. Download `mawaqeet.zip` from the [latest release](https://github.com/oraad/ha-mawaqeet/releases/latest).
+2. Unpack it into `config/custom_components/mawaqeet/` (create the folder if needed).
 3. Restart Home Assistant.
+4. Continue with [Configuration](#configuration).
+<!-- ha-marketplace:exclude-end -->
+
+## Supported devices
+
+Mawaqeet has no hardware. Each configured **location** (a map position) becomes one device with its own sensors and events. Prayer times can be calculated for any location on the map, with these calculation methods:
+
+- Muslim World League
+- Egyptian
+- Karachi
+- Umm Al-Qura
+- Dubai
+- Moon Sighting Committee
+- Islamic Society of North America
+- Kuwait
+- Qatar
+- Singapore
+- Union of Islamic Organisations of France
+- Custom (your own Fajr and Ishaa angles or Ishaa interval)
+
+You can choose the Shafi or Hanafi madhab for Asr. For high latitudes you can choose Middle of the Night, Seventh of the Night or Twilight Angle.
+
+## Unsupported
+
+- Timetables published by a specific mosque. Times are calculated from the coordinates and method, so they can differ from a local timetable.
+- A cloud API. There is none; everything is calculated locally.
+
+## Prerequisites
+
+- Home Assistant **2026.3.2** or newer.
+- The `frontend`, `http` and `lovelace` integrations, which Home Assistant loads by default.
+- Your location. You pick it on a map during setup.
 
 ## Configuration
 
-Configuration is done in the UI. Supported languages: **English**, **Arabic** (match your Home Assistant profile language).
+Add the integration with this button:
 
-1. **Initial setup**: name and map location, then calculation method (MWL, ISNA, Umm Al-Qura, custom, etc.).
-2. **Adjustments** (same setup flow and later via Configure): madhab (Shafi/Hanafi), per-prayer **calculation** offsets (minutes), optional custom angles for the custom method, and per-prayer **reminder** lead times.
-3. **Reconfigure** (from the integration menu): change name or location without removing the entry. Change calculation method from **Configure** (options).
+[![Open your Home Assistant instance and start setting up a new integration.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=mawaqeet)
 
-Saving **options** or completing **reconfigure** reloads the integration automatically so prayer times and reminders pick up changes immediately.
+Or add it manually: go to **Settings** > **Devices & services** > **Add integration** and search for **Mawaqeet**.
 
-On the **calculation method** and **adjustments** steps, a live preview shows today’s prayer times and updates as you change method, madhab, or offsets (Home Assistant stock single-row preview).
+The setup form has these steps. The integration is available in English and Arabic, following your Home Assistant profile language.
 
-### Configuration parameters
+**Set up Mawaqeet**
 
-| Parameter | Config entry data | Options |
-| --- | --- | --- |
-| Name | Yes | No |
-| Location (lat/lon) | Yes (reconfigure) | No |
-| Calculation method | No | Yes |
-| Madhab | No | Yes |
-| Per-prayer calculation offsets | No | Yes |
-| Custom angles / high-latitude rule | No (custom method) | Yes |
-| Prayer reminders on/off | No | Yes |
-| Per-prayer reminder minutes | No | Yes |
+- **Name**: Label for this location in Home Assistant.
+- **Location**: Map position used to calculate prayer times. Each map position can be added only once.
 
-Each location is one config entry (unique by coordinates). You cannot add the same map position twice.
+**Calculation method**
 
-### Prayer reminders
+- **Calculation Method**: Preset angles and rules for your region. A live preview of today's prayer times updates as you change it.
 
-When enabled (default), the integration fires reminder events before each upcoming prayer (Fajr through Ishaa). Set a separate “minutes before” value for each prayer in the options flow. Use these events with automations or the included blueprint.
+**Prayer adjustments**
 
-### Automations
+- **Madhab**: Affects Asr calculation (Shafi or Hanafi).
+- **Fajr Angle**, **Ishaa Angle**, **Ishaa Interval**: Only for the Custom calculation method.
+- **High Latitude Rule**: How Fajr and Ishaa are adjusted near the poles.
+- **Fajr Offset**, **Shuruq Offset**, **Dhuhr Offset**, **Asr Offset**, **Maghrib Offset**, **Ishaa Offset**: Minutes added to or subtracted from each calculated time during setup.
+- **Prayer reminders**: Fire reminder events before each prayer.
+- **Fajr reminder (minutes before)** and the same field for Shuruq, Dhuhr, Asr, Maghrib and Ishaa: Minutes before the prayer to fire the reminder event (default 15). On Home Assistant 2026.11 and newer these fields are hidden until **Prayer reminders** is enabled; on older versions they are always shown.
 
-Five automation blueprints ship with this repository. Use the **Import** badges to open the blueprint import dialog on your Home Assistant instance ([My Home Assistant](https://my.home-assistant.io) link). You can also import manually from **Settings → Automations → Blueprints**, or copy YAML into your config `blueprints/` folder.
+The preview updates as you change the method, madhab or offsets. Reminder settings do not change the preview.
+
+### Reconfigure
+
+To change the name or the location without removing the integration, open the integration, select the three dots next to the location and choose **Reconfigure**. The device and config entry title are renamed to match the new name. To change the calculation method, use the options below.
+
+## Configuration options
+
+After setup, select **Configure** on the integration entry to change the calculation method and the prayer adjustments. The options are the same as in the setup form, including **Prayer reminders** and the per-prayer reminder minutes (reminders cover Fajr through Ishaa, including Shuruq). Saving options, or finishing reconfigure, reloads the integration so the new times and reminders apply immediately.
+
+## Supported functionality
+
+### Sensors
+
+**Prayer time sensors**
+
+- **Description**: Timestamp of the next occurrence of each prayer: Fajr, Shuruq, Dhuhr, Asr, Maghrib, Ishaa, Midnight and Last Third.
+- **Available for**: Every location.
+- **Remarks**: **Midnight** and **Last Third** are disabled by default. Enable them in the entity settings if you need them.
+
+**Calculation Method, Madhab/School, High Latitude Rule**
+
+- **Description**: Diagnostic sensors that show the settings used for the calculation.
+- **Available for**: Every location.
+
+**Night Length (Shuruq), Night Duration (Fajr)**
+
+- **Description**: Diagnostic duration sensors for the length of the night.
+- **Available for**: Every location.
+- **Remarks**: Disabled by default.
+
+### Events
+
+**Latest Prayer Time**
+
+- **Description**: Fires when a prayer time is reached. The event type is the prayer (fajr, shuruq, dhuhr, asr, maghrib, ishaa, midnight or last_third).
+- **Available for**: Every location.
+
+**Latest Prayer Reminder**
+
+- **Description**: Fires before a prayer, by the minutes you set for that prayer.
+- **Available for**: Every location, when **Prayer reminders** is enabled (it is enabled by default).
+- **Remarks**: Event types are limited to fajr, shuruq, dhuhr, asr, maghrib and ishaa. There are no reminders for Midnight or Last Third.
+
+Both events are also available as device triggers (prayer time and prayer reminder) in the automation editor.
+
+## Actions
+
+### Action `mawaqeet.trigger_event`
+
+Fires a prayer time or reminder event immediately. Use it to test automations without waiting for the schedule.
+
+- **Mawaqeet entry** (`config_entry`): The Mawaqeet location to fire the event for.
+- **Trigger type** (`trigger_type`): `prayer_time` or `prayer_reminder`.
+- **Prayer** (`prayer`): `fajr`, `shuruq`, `dhuhr`, `asr`, `maghrib`, `ishaa`, `midnight` or `last_third`. Reminders accept only `fajr` through `ishaa` (including `shuruq`); `midnight` and `last_third` are rejected with an error.
+
+Example in **Developer tools** > **Actions**:
+
+```yaml
+action: mawaqeet.trigger_event
+data:
+  config_entry: YOUR_CONFIG_ENTRY_ID
+  trigger_type: prayer_time
+  prayer: fajr
+```
+
+## Examples
+
+### Blueprints
+
+Five automation blueprints ship with this repository. Use the **Import** badges to open the blueprint import dialog on your Home Assistant instance, or import manually from **Settings** > **Automations & scenes** > **Blueprints**.
 
 | Blueprint | Use when | Import |
 | --- | --- | --- |
-| [Adhan (Home Assistant)](blueprints/adhan_home_assistant.yaml) | Play adhan on prayer time via Sonos, Cast, and other `media_player` entities (not Music Assistant) | [![Import blueprint][import-adhan-ha-badge]][import-adhan-ha] |
-| [Adhan (Music Assistant)](blueprints/adhan_music_assistant.yaml) | Play adhan via `media_player` entities from the [Music Assistant](https://www.home-assistant.io/integrations/music_assistant/) integration | [![Import blueprint][import-adhan-ma-badge]][import-adhan-ma] |
-| [Fajr wake-up](blueprints/fajr_wakeup.yaml) | Gradually turn on lights (and optional tone) at Fajr or the Mawaqeet Fajr reminder; use adhan blueprints for full adhan | [![Import blueprint][import-fajr-wakeup-badge]][import-fajr-wakeup] |
-| [Prayer reminder notification](blueprints/prayer_reminder_notify.yaml) | Send a notification or TTS when a Mawaqeet prayer reminder fires | [![Import blueprint][import-prayer-reminder-badge]][import-prayer-reminder] |
-| [Prayer time lighting](blueprints/prayer_time_lights.yaml) | Control lights or scenes when a Mawaqeet prayer time occurs | [![Import blueprint][import-prayer-lights-badge]][import-prayer-lights] |
+| [Adhan (Home Assistant)](https://github.com/oraad/ha-mawaqeet/blob/main/blueprints/adhan_home_assistant.yaml) | Play adhan on prayer time via Sonos, Cast, and other `media_player` entities (not Music Assistant) | [![Import blueprint][import-adhan-ha-badge]][import-adhan-ha] |
+| [Adhan (Music Assistant)](https://github.com/oraad/ha-mawaqeet/blob/main/blueprints/adhan_music_assistant.yaml) | Play adhan via `media_player` entities from the [Music Assistant](https://www.home-assistant.io/integrations/music_assistant/) integration | [![Import blueprint][import-adhan-ma-badge]][import-adhan-ma] |
+| [Fajr wake-up](https://github.com/oraad/ha-mawaqeet/blob/main/blueprints/fajr_wakeup.yaml) | Gradually turn on lights (and optional tone) at Fajr or the Mawaqeet Fajr reminder; use adhan blueprints for full adhan | [![Import blueprint][import-fajr-wakeup-badge]][import-fajr-wakeup] |
+| [Prayer reminder notification](https://github.com/oraad/ha-mawaqeet/blob/main/blueprints/prayer_reminder_notify.yaml) | Send a notification or TTS when a Mawaqeet prayer reminder fires | [![Import blueprint][import-prayer-reminder-badge]][import-prayer-reminder] |
+| [Prayer time lighting](https://github.com/oraad/ha-mawaqeet/blob/main/blueprints/prayer_time_lights.yaml) | Control lights or scenes when a Mawaqeet prayer time occurs | [![Import blueprint][import-prayer-lights-badge]][import-prayer-lights] |
 
-#### Blueprint options (both adhan blueprints)
+### Blueprint options (both adhan blueprints)
 
 | Input | Description |
 | --- | --- |
@@ -119,61 +216,13 @@ data:
   announce_volume: 40
 ```
 
-### Services
+## Dashboard card
 
-| Service | Description |
-| --- | --- |
-| `mawaqeet.trigger_event` | Fire a prayer time or reminder event immediately (for testing automations) |
+The integration bundles a dashboard card, **Mawaqeet Prayer**. It is part of this integration: you do not install a separate card or add a second repository. The card is bound to a Mawaqeet location device and finds that device's prayer sensors by itself, so there is no entity list to maintain.
 
-**Fields:** `config_entry` (your Mawaqeet location), `trigger_type` (`prayer_time` or `prayer_reminder`), `prayer` (any prayer: `fajr`, `shuruq`, `dhuhr`, `asr`, `maghrib`, `ishaa`, `midnight`, `last_third`).
+When the integration loads, it registers the card resource automatically (dashboards in storage mode). Refresh your browser, then add the card from the card picker. When you open an entity of this integration, the card picker also suggests the card on Home Assistant 2026.6 and newer. The module is served at `/mawaqeet/mawaqeet-prayer-card.js`. The card uses your Home Assistant profile time zone setting (browser local time or server time zone).
 
-Example in **Developer Tools → Actions**:
-
-```yaml
-action: mawaqeet.trigger_event
-data:
-  config_entry: YOUR_CONFIG_ENTRY_ID
-  trigger_type: prayer_time
-  prayer: fajr
-```
-
-### Use cases
-
-- **Adhan / media**: Trigger speakers or notifications on `latest_prayer_time` events (see blueprint).
-- **Reminders**: Automate lights, TTS, or mobile notifications on `latest_prayer_reminder` before each prayer.
-- **Dashboards**: Use the [Mawaqeet prayer Lovelace card](#dashboard-cards) (next prayer, horizontal/vertical timetable).
-- **Testing automations**: Call `mawaqeet.trigger_event` to simulate a prayer time or reminder without waiting for the schedule.
-
-### Data updates
-
-Prayer times are calculated locally (no cloud API). The coordinator refreshes at each prayer boundary and schedules the next update, so entities stay in sync without constant polling. Changing options or reconfiguring reloads the entry and rebuilds timers.
-
-### Known limitations
-
-- Prayer times are **calculated locally** from coordinates and method settings; there is no link to a specific mosque timetable or cloud API.
-- **Shuruq**, **Midnight**, and **Last Third** are optional sensors; automations for the five daily prayers use Fajr through Ishaa.
-- **Reminder** events cover Fajr through Ishaa **including Shuruq** (not Midnight or Last Third).
-- Only **one config entry** per map position is allowed.
-- The custom Lovelace card requires adding a [Lovelace resource](#dashboard-cards) (served by the integration).
-
-### Troubleshooting
-
-| Symptom | Things to check |
-| --- | --- |
-| Times differ from local mosque | Calculation method, madhab (Asr), and per-prayer offsets in options |
-| High-latitude odd times | Set high-latitude rule in options (Configure → adjustments) |
-| Reminders not firing | Options → prayer reminders enabled; per-prayer minutes set; automations listen to reminder events |
-| Duplicate location rejected | One entry per map position; remove or reconfigure the existing entry |
-
-## Dashboard cards
-
-The integration ships a custom Lovelace card that binds to a **Mawaqeet location device** and auto-discovers that device’s prayer timestamp sensors (no manual entity list).
-
-### Setup
-
-When the integration loads, it **registers the Lovelace resource automatically** (storage-mode dashboards). After a refresh, **Mawaqeet Prayer** appears in the card picker. The module is served at `/mawaqeet/mawaqeet-prayer-card.js` (version query string is added for cache busting).
-
-1. Add a card in the dashboard UI (**Mawaqeet Prayer**) or YAML:
+Add the card in the dashboard UI (**Mawaqeet Prayer**) or in YAML:
 
 ```yaml
 type: custom:mawaqeet-prayer-card
@@ -199,9 +248,7 @@ lovelace:
       type: module
 ```
 
-**Troubleshooting (storage mode):** if the card is missing from the picker, reload the integration and check **Settings → Dashboards → Resources** for `/mawaqeet/mawaqeet-prayer-card.js`, then refresh the dashboard.
-
-### Layouts
+Set the card appearance with the `layout` option:
 
 | `layout` | Description |
 | --- | --- |
@@ -222,17 +269,173 @@ By default the card shows the five daily prayers (Fajr, Dhuhr, Asr, Maghrib, Ish
 
 Use **Custom prayer icons** in the editor (or the `icons` map in YAML) to override MDI icons per time. Leave a field empty to keep the built-in default.
 
-### Troubleshooting
+## Data updates
 
-| Symptom | Fix |
-| --- | --- |
-| **Mawaqeet Prayer** not in Add card list | Reload the integration; check **Settings → Dashboards → Resources** for `/mawaqeet/mawaqeet-prayer-card.js`. On YAML Lovelace, add the resource manually (see Setup). Refresh the dashboard |
-| Card type unknown | Ensure the Lovelace resource exists (auto-registered on load); restart Home Assistant |
-| `/mawaqeet/mawaqeet-prayer-card.js` returns 404 | Reinstall the integration (ensure `www/` is present); restart Home Assistant |
-| No prayer times found | Select the correct Mawaqeet device; confirm the integration is loaded |
-| Wrong location | One card per device; add another card for a second config entry |
+Prayer times are calculated locally (no cloud API). The integration refreshes at each prayer boundary and schedules the next update, so entities stay in sync without constant polling. If a calculation fails, the existing prayer and reminder timers stay in place and the integration retries every 5 minutes. Changing options or reconfiguring reloads the entry and rebuilds the timers.
 
-### Rebuild the card (developers)
+## Known limitations
+
+- Prayer times are calculated from coordinates and method settings; there is no link to a specific mosque timetable.
+- Only one config entry per map position is allowed.
+- **Midnight**, **Last Third** and the night duration sensors are disabled by default.
+- Reminder events cover Fajr through Ishaa, including Shuruq (not Midnight or Last Third).
+- YAML-mode dashboards need the card resource added by hand (see Troubleshooting).
+
+## Troubleshooting
+
+Check first that the integration shows as loaded under **Settings** > **Devices & services** and that you have restarted Home Assistant after installing.
+
+<details>
+<summary>Times differ from the local mosque</summary>
+
+**Symptom**
+
+The prayer times are a few minutes off from the timetable you follow.
+
+**Description**
+
+Times are calculated from your location and settings, not copied from a mosque.
+
+**Resolution**
+
+Check the calculation method, the madhab (affects Asr) and the per-prayer offsets under **Configure**.
+
+</details>
+
+<details>
+<summary>Odd Fajr or Ishaa times at high latitudes</summary>
+
+**Symptom**
+
+Fajr or Ishaa look wrong, or the calculation fails, in summer or near the poles.
+
+**Description**
+
+The twilight angles may never be reached at your latitude.
+
+**Resolution**
+
+Set the **High Latitude Rule** under **Configure** > prayer adjustments.
+
+</details>
+
+<details>
+<summary>Reminders do not fire</summary>
+
+**Symptom**
+
+The Latest Prayer Reminder event does not fire.
+
+**Description**
+
+Reminders need to be enabled, and the automation must listen to the reminder event.
+
+**Resolution**
+
+Turn on **Prayer reminders** under **Configure**, check the minutes for that prayer, and make sure the automation uses the reminder event. Midnight and Last Third have no reminders.
+
+</details>
+
+<details>
+<summary>This location is already configured</summary>
+
+**Symptom**
+
+Adding a location is rejected with "This location is already configured".
+
+**Description**
+
+Only one entry per map position is allowed.
+
+**Resolution**
+
+Reconfigure or remove the existing entry, or choose a different map position.
+
+</details>
+
+<details>
+<summary>Mawaqeet Prayer is not in the Add card list</summary>
+
+**Symptom**
+
+The card is missing from the card picker.
+
+**Description**
+
+The card resource is not loaded in your browser or not registered.
+
+**Resolution**
+
+Reload the integration, check **Settings** > **Dashboards** > **Resources** for `/mawaqeet/mawaqeet-prayer-card.js`, then refresh the dashboard. On YAML-mode dashboards the resource cannot be added automatically; add it yourself:
+
+```yaml
+lovelace:
+  resources:
+    - url: /mawaqeet/mawaqeet-prayer-card.js
+      type: module
+```
+
+</details>
+
+<details>
+<summary>Custom element doesn't exist: mawaqeet-prayer-card / card type unknown</summary>
+
+**Symptom**
+
+The dashboard shows an unknown card type error.
+
+**Description**
+
+The Lovelace resource is missing.
+
+**Resolution**
+
+Make sure the resource exists (it is added automatically when the integration loads), restart Home Assistant and refresh the browser.
+
+</details>
+
+<details>
+<summary>/mawaqeet/mawaqeet-prayer-card.js returns 404</summary>
+
+**Symptom**
+
+The card file cannot be loaded.
+
+**Description**
+
+The integration files are incomplete.
+
+**Resolution**
+
+Reinstall the integration (the `www/` folder must be present) and restart Home Assistant.
+
+</details>
+
+<details>
+<summary>No prayer times found / wrong location on the card</summary>
+
+**Symptom**
+
+The card shows no prayer times, or the times of another location.
+
+**Description**
+
+The card is bound to one device, and each location is its own device.
+
+**Resolution**
+
+Select the correct Mawaqeet device in the card, and confirm the integration is loaded. Add one card per location.
+
+</details>
+
+## Removing the integration
+
+1. Go to **Settings** > **Devices & services**, open **Mawaqeet**, and delete each configured location.
+2. Restart Home Assistant.
+3. To remove the files, remove the integration in the Marketplace (or HACS on older versions), or delete `config/custom_components/mawaqeet/` if you installed it manually, then restart.
+
+<!-- ha-marketplace:exclude-start -->
+## Rebuild the card
 
 Requires **Node.js 24 LTS** (see `.nvmrc`). CI runs the same steps in the [Frontend workflow](.github/workflows/frontend.yml).
 
@@ -250,10 +453,6 @@ Icons and logos are bundled under `custom_components/mawaqeet/brand/` (light and
 ```bash
 python scripts/generate_brand.py
 ```
-
-## Requirements
-
-- Home Assistant **2026.3.2** or newer
 
 ## Development
 
@@ -287,6 +486,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for contribution guidelines.
 ## License
 
 MIT — see [LICENSE](LICENSE).
+<!-- ha-marketplace:exclude-end -->
 
 [mawaqeet]: https://github.com/oraad/ha-mawaqeet
 [commits-shield]: https://img.shields.io/github/commit-activity/y/oraad/ha-mawaqeet.svg?style=for-the-badge

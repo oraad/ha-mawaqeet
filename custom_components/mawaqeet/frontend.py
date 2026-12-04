@@ -4,13 +4,13 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
-import json
 import logging
 from pathlib import Path
 from typing import Any
 
 from homeassistant.components.http import StaticPathConfig
 from homeassistant.core import HomeAssistant
+from homeassistant.loader import IntegrationNotLoaded, async_get_loaded_integration
 
 from .const import DOMAIN
 
@@ -23,14 +23,19 @@ CARD_BUNDLE_FILENAME = "mawaqeet-prayer-card.js"
 CARD_PATH = Path(__file__).parent / "www" / CARD_BUNDLE_FILENAME
 CARD_URL = f"/mawaqeet/{CARD_BUNDLE_FILENAME}"
 
-_MANIFEST_PATH = Path(__file__).parent / "manifest.json"
-try:
-    with _MANIFEST_PATH.open(encoding="utf-8") as manifest_file:
-        _VERSION = json.load(manifest_file).get("version", "0.0.0")
-except OSError, json.JSONDecodeError:
-    _VERSION = "0.0.0"
 
-CARD_URL_VERSIONED = f"{CARD_URL}?v={_VERSION}"
+def card_version(hass: HomeAssistant) -> str:
+    """Return the integration version used to cache-bust the card URL."""
+    try:
+        integration = async_get_loaded_integration(hass, DOMAIN)
+    except IntegrationNotLoaded:
+        return "0.0.0"
+    return str(integration.version) if integration.version else "0.0.0"
+
+
+def card_url_versioned(hass: HomeAssistant) -> str:
+    """Return the card URL including the integration version."""
+    return f"{CARD_URL}?v={card_version(hass)}"
 
 
 def _integration_data(hass: HomeAssistant) -> dict[str, Any]:
@@ -85,6 +90,7 @@ async def async_register_lovelace_resource(
     if _integration_data(hass).get("lovelace_resource_registered"):
         return None
 
+    card_url = card_url_versioned(hass)
     lovelace_data = hass.data.get("lovelace")
     if lovelace_data is None:
         if await _async_retry_or_fail(retry_count, "Lovelace not initialized yet"):
@@ -94,13 +100,18 @@ async def async_register_lovelace_resource(
             "after %d retries. Add manually under Settings -> Dashboards -> "
             "Resources -> %s (JavaScript module)",
             LOVELACE_REGISTER_MAX_RETRIES,
-            CARD_URL_VERSIONED,
+            card_url,
         )
         return None
 
-    lovelace_mode = getattr(lovelace_data, "mode", None)
-    if lovelace_mode is None and hasattr(lovelace_data, "get"):
-        lovelace_mode = lovelace_data.get("mode")
+    # LovelaceData.resource_mode (2026.x+); older versions called it "mode".
+    lovelace_mode = None
+    for mode_key in ("resource_mode", "mode"):
+        lovelace_mode = getattr(lovelace_data, mode_key, None)
+        if lovelace_mode is None and hasattr(lovelace_data, "get"):
+            lovelace_mode = lovelace_data.get(mode_key)
+        if lovelace_mode is not None:
+            break
 
     resources = getattr(lovelace_data, "resources", None)
     if resources is None and hasattr(lovelace_data, "get"):
@@ -117,7 +128,7 @@ async def async_register_lovelace_resource(
             "(mode=%s). Add to configuration.yaml: lovelace: resources: "
             "[{url: %s, type: module}]",
             lovelace_mode,
-            CARD_URL_VERSIONED,
+            card_url,
         )
         return None
 
@@ -129,7 +140,7 @@ async def async_register_lovelace_resource(
             "unavailable (mode=%s). Add manually under Settings -> Dashboards -> "
             "Resources -> %s (JavaScript module)",
             lovelace_mode,
-            CARD_URL_VERSIONED,
+            card_url,
         )
         return None
 
@@ -144,18 +155,15 @@ async def async_register_lovelace_resource(
         existing_type = existing_resource.get(
             "type", existing_resource.get("res_type", "module")
         )
-        if (
-            existing_resource.get("url") != CARD_URL_VERSIONED
-            or existing_type != "module"
-        ):
+        if existing_resource.get("url") != card_url or existing_type != "module":
             try:
                 await resources.async_update_item(
                     existing_resource["id"],
-                    {"url": CARD_URL_VERSIONED, "res_type": "module"},
+                    {"url": card_url, "res_type": "module"},
                 )
                 _LOGGER.info(
                     "Updated Mawaqeet prayer card Lovelace resource to v%s",
-                    _VERSION,
+                    card_version(hass),
                 )
             except (OSError, RuntimeError, ValueError) as err:
                 _LOGGER.warning("Failed to update Mawaqeet Lovelace resource: %s", err)
@@ -165,11 +173,10 @@ async def async_register_lovelace_resource(
         return None
 
     try:
-        await resources.async_create_item(
-            {"url": CARD_URL_VERSIONED, "res_type": "module"}
-        )
+        await resources.async_create_item({"url": card_url, "res_type": "module"})
         _LOGGER.info(
-            "Registered Mawaqeet prayer card as Lovelace resource (v%s)", _VERSION
+            "Registered Mawaqeet prayer card as Lovelace resource (v%s)",
+            card_version(hass),
         )
         _integration_data(hass)["lovelace_resource_registered"] = True
     except (OSError, RuntimeError, ValueError) as err:

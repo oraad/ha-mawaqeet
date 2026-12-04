@@ -20,14 +20,6 @@ from .const import (
     ISHAA_INTERVAL,
     MADHAB,
 )
-from .enum import (
-    CalculationMethod,
-    HighLatitudeRule,
-    Madhab,
-    PrayerAdjustment,
-    PrayerTime,
-    PrayerTimeOption,
-)
 from .mapper import (
     CalculationMethodMapper,
     HighLatitudeRuleMapper,
@@ -36,17 +28,28 @@ from .mapper import (
     PrayerAdjustments,
 )
 from .options import get_calculation_method
+from .prayer_enums import (
+    CalculationMethod,
+    HighLatitudeRule,
+    Madhab,
+    PrayerAdjustment,
+    PrayerTime,
+    PrayerTimeOption,
+)
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
 
+    from adhanpy.calculation.PrayerAdjustments import (  # type: ignore[import-untyped]
+        PrayerAdjustments as AdhanPrayerAdjustments,
+    )
     from homeassistant.core import HomeAssistant
 
     from .data import MawaqeetConfigEntry
     from .models import Coordinates, MawaqeetData, PrayerTimeConfig, PrayerTimeEntries
 
 
-def _get_adjustments(options: Mapping[str, Any]) -> Any:
+def _get_adjustments(options: Mapping[str, Any]) -> AdhanPrayerAdjustments:
     """Build adhanpy adjustments from options."""
     adjustments = PrayerAdjustments(
         fajr=int(options.get(str(PrayerAdjustment.FAJR), 0)),

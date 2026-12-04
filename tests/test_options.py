@@ -1,8 +1,11 @@
 """Test options migration."""
 
 from custom_components.mawaqeet.const import REMINDER_MINUTES
-from custom_components.mawaqeet.enum import PrayerTime, prayer_reminder_minutes_key
 from custom_components.mawaqeet.options import migrate_options, options_need_migration
+from custom_components.mawaqeet.prayer_enums import (
+    PrayerTime,
+    prayer_reminder_minutes_key,
+)
 
 
 def test_migrate_legacy_reminder_minutes() -> None:

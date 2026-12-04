@@ -20,7 +20,7 @@ from .const import (
     PRAYER_TIME_TRIGGER,
 )
 from .entity import MawaqeetEntity
-from .enum import PrayerTime
+from .prayer_enums import REMINDER_SCHEDULE_PRAYERS, PrayerTime
 
 if TYPE_CHECKING:
     from homeassistant.helpers.entity_platform import AddEntitiesCallback
@@ -34,6 +34,8 @@ LATEST_PRAYER_TIME = "latest_prayer_time"
 LATEST_PRAYER_REMINDER = "latest_prayer_reminder"
 
 PRAYER_TIMES = [str(prayer_time) for prayer_time in PrayerTime]
+# Reminders are only scheduled for these prayers (see the coordinator).
+REMINDER_PRAYER_TIMES = [str(prayer_time) for prayer_time in REMINDER_SCHEDULE_PRAYERS]
 
 
 class MawaqeetEventData(TypedDict):
@@ -66,7 +68,7 @@ ENTITY_DESCRIPTIONS = (
         key=LATEST_PRAYER_REMINDER,
         translation_key=LATEST_PRAYER_REMINDER,
         device_class=None,
-        event_types=PRAYER_TIMES,
+        event_types=REMINDER_PRAYER_TIMES,
         trigger_type=PRAYER_REMINDER_TRIGGER,
     ),
 )
@@ -127,6 +129,17 @@ class MawaqeetEvent(MawaqeetEntity, EventEntity):
             event_filter=filter_event,
         )
         self.async_on_remove(remove_listener)
+
+    @callback
+    def async_entity_id_changed(self, old_entity_id: str) -> None:
+        """
+        Handle an entity_id change in place.
+
+        The bus listener filters on the device and trigger type, not the
+        entity_id, so nothing needs re-keying. Defining this hook tells
+        Home Assistant (2026.12+) it can rename the entity without removing and
+        re-adding it; older versions never call it.
+        """
 
     @callback
     def _async_handle_event(self, event: Event[MawaqeetEventData]) -> None:

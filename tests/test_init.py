@@ -1,8 +1,14 @@
 """Test integration setup and unload."""
 
 from homeassistant.config_entries import ConfigEntryState
-from homeassistant.const import CONF_LATITUDE, CONF_LOCATION, CONF_LONGITUDE, CONF_NAME
-from homeassistant.core import HomeAssistant
+from homeassistant.const import (
+    CONF_LATITUDE,
+    CONF_LOCATION,
+    CONF_LONGITUDE,
+    CONF_NAME,
+    EVENT_HOMEASSISTANT_STARTED,
+)
+from homeassistant.core import CoreState, HomeAssistant
 from homeassistant.setup import async_setup_component
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
@@ -13,8 +19,11 @@ from custom_components.mawaqeet.const import (
     MADHAB,
     REMINDER_MINUTES,
 )
-from custom_components.mawaqeet.enum import PrayerTime, prayer_reminder_minutes_key
 from custom_components.mawaqeet.frontend import CARD_URL
+from custom_components.mawaqeet.prayer_enums import (
+    PrayerTime,
+    prayer_reminder_minutes_key,
+)
 
 
 async def test_frontend_registration(hass: HomeAssistant) -> None:
@@ -116,12 +125,12 @@ async def test_setup_entry_defers_lovelace_until_hass_started(
     )
     entry.add_to_hass(hass)
 
-    hass.is_running = False
+    hass.set_state(CoreState.starting)
     assert await hass.config_entries.async_setup(entry.entry_id)
     assert created_items == []
 
-    hass.is_running = True
-    hass.bus.async_fire("homeassistant_started")
+    hass.set_state(CoreState.running)
+    hass.bus.async_fire(EVENT_HOMEASSISTANT_STARTED)
     await hass.async_block_till_done()
 
     assert len(created_items) == 1

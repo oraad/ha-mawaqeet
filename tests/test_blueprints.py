@@ -12,11 +12,12 @@ from homeassistant.components.blueprint.const import CONF_INPUT, CONF_USE_BLUEPR
 from homeassistant.components.blueprint.models import Blueprint, BlueprintInputs
 from homeassistant.const import CONF_LATITUDE, CONF_LOCATION, CONF_LONGITUDE, CONF_NAME
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers import device_registry as dr
 from homeassistant.util import yaml as yaml_util
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.mawaqeet.const import CALCULATION_METHOD, DOMAIN
+
+from .helpers import get_device
 
 BLUEPRINTS_DIR = Path(__file__).resolve().parents[1] / "blueprints"
 
@@ -58,7 +59,7 @@ async def mawaqeet_device_id(hass: HomeAssistant) -> str:
     entry.add_to_hass(hass)
     assert await hass.config_entries.async_setup(entry.entry_id)
 
-    device = dr.async_get(hass).async_get_device(identifiers={(DOMAIN, entry.entry_id)})
+    device = get_device(hass, entry)
     assert device is not None
     return device.id
 

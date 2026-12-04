@@ -12,7 +12,7 @@ from .const import (
     ISHAA_INTERVAL,
     REMINDER_MINUTES,
 )
-from .enum import (
+from .prayer_enums import (
     REMINDER_SCHEDULE_PRAYERS,
     CalculationMethod,
     prayer_reminder_minutes_key,

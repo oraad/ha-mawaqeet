@@ -12,9 +12,12 @@ from custom_components.mawaqeet.const import DOMAIN
 from custom_components.mawaqeet.frontend import (
     CARD_PATH,
     CARD_URL,
-    CARD_URL_VERSIONED,
+    LOVELACE_REGISTER_MAX_RETRIES,
+    _async_retry_or_fail,
     async_register_lovelace_resource,
     async_register_static_path,
+    async_setup_card,
+    card_url_versioned,
 )
 
 
@@ -120,7 +123,7 @@ async def test_lovelace_updates_existing_resource(hass: HomeAssistant) -> None:
     hass.data[DOMAIN] = {}
     hass.data["lovelace"] = MockLovelace()
     await async_register_lovelace_resource(hass)
-    assert updated[0]["url"] == CARD_URL_VERSIONED
+    assert updated[0]["url"] == card_url_versioned(hass)
     assert hass.data[DOMAIN]["lovelace_resource_registered"] is True
 
 
@@ -129,7 +132,9 @@ async def test_lovelace_existing_resource_current(hass: HomeAssistant) -> None:
 
     class MockLovelaceResources:
         def async_items(self) -> list:
-            return [{"id": "abc", "url": CARD_URL_VERSIONED, "res_type": "module"}]
+            return [
+                {"id": "abc", "url": card_url_versioned(hass), "res_type": "module"}
+            ]
 
         async def async_create_item(self, _item: dict) -> None:
             pass
@@ -211,3 +216,49 @@ async def test_static_path_runtime_error_idempotent(hass: HomeAssistant) -> None
     await async_register_static_path(hass)
     await async_register_static_path(hass)
     assert hass.data[DOMAIN]["static_registered"] is True
+
+
+async def test_lovelace_yaml_mode_reads_resource_mode(hass: HomeAssistant) -> None:
+    """The current LovelaceData field resource_mode is reported in warnings."""
+
+    class MockLovelace:
+        resource_mode = "yaml"
+
+    hass.data[DOMAIN] = {}
+    hass.data["lovelace"] = MockLovelace()
+    with (
+        patch(
+            "custom_components.mawaqeet.frontend._async_retry_or_fail",
+            return_value=False,
+        ),
+        patch("custom_components.mawaqeet.frontend._LOGGER") as mock_logger,
+    ):
+        await async_register_lovelace_resource(hass)
+    assert "yaml" in mock_logger.warning.call_args.args
+
+
+async def test_retry_or_fail_sleeps_until_max_retries() -> None:
+    """The helper waits and retries until the maximum is reached."""
+    with patch(
+        "custom_components.mawaqeet.frontend.asyncio.sleep", return_value=None
+    ) as sleep:
+        assert await _async_retry_or_fail(0, "not ready") is True
+        sleep.assert_awaited_once()
+    assert await _async_retry_or_fail(LOVELACE_REGISTER_MAX_RETRIES, "x") is False
+
+
+async def test_setup_card_registers_static_path_and_resource(
+    hass: HomeAssistant,
+) -> None:
+    """async_setup_card runs both registration steps."""
+    with (
+        patch(
+            "custom_components.mawaqeet.frontend.async_register_static_path"
+        ) as static,
+        patch(
+            "custom_components.mawaqeet.frontend.async_register_lovelace_resource"
+        ) as resource,
+    ):
+        await async_setup_card(hass)
+    static.assert_awaited_once_with(hass)
+    resource.assert_awaited_once_with(hass)

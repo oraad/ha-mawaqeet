@@ -13,7 +13,13 @@ rules:
   docs-actions: done
   docs-high-level-description: done
   docs-installation-instructions: done
+  docs-conditions:
+    status: exempt
+    comment: The integration provides no automation conditions.
   docs-removal-instructions: done
+  docs-triggers:
+    status: exempt
+    comment: Only legacy device triggers exist; no first-class triggers yet.
   entity-event-setup: done
   entity-unique-id: done
   entity-unavailable:
@@ -29,9 +35,7 @@ rules:
   unique-config-entry: done
 
   # Silver
-  action-exceptions:
-    status: exempt
-    comment: trigger_event validates config entry and prayer; failures surface as service errors.
+  action-exceptions: done
   config-entry-unloading: done
   docs-configuration-parameters: done
   docs-installation-parameters: done
@@ -56,6 +60,7 @@ rules:
   entity-category: done
   entity-device-class: done
   entity-translations: done
+  exception-translations: done
   icon-translations: done
   reconfiguration-flow: done
 
@@ -86,9 +91,6 @@ rules:
   entity-disabled-by-default:
     status: exempt
     comment: Optional Midnight and Last Third sensors remain available; not required daily.
-  exception-translations:
-    status: exempt
-    comment: Config flow and services use standard HA validation errors.
   repair-issues:
     status: exempt
     comment: Reconfigure flow covers location and method changes; no repair issues needed.

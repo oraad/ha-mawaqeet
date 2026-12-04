@@ -284,9 +284,7 @@
                             "dhuhr": "الظهر",
                             "asr": "العصر",
                             "maghrib": "المغرب",
-                            "ishaa": "العشاء",
-                            "midnight": "منتصف الليل",
-                            "last_third": "الثلث الأخير"
+                            "ishaa": "العشاء"
                         }
                     }
                 }
@@ -297,6 +295,37 @@
         "trigger_type": {
             "prayer_time": "عند وقت الصلاة",
             "prayer_reminder": "عند تذكير الصلاة"
+        }
+    },
+    "exceptions": {
+        "config_entry_not_found": {
+            "message": "لم يتم العثور على إدخال الإعداد {entry_id} الخاص بمواقيت."
+        },
+        "config_entry_not_loaded": {
+            "message": "إدخال الإعداد {entry_id} غير محمّل."
+        },
+        "reminder_prayer_not_supported": {
+            "message": "التذكيرات غير متاحة لـ {prayer}. استخدم الفجر أو الشروق أو الظهر أو العصر أو المغرب أو العشاء."
+        }
+    },
+    "services": {
+        "trigger_event": {
+            "name": "إطلاق حدث صلاة",
+            "description": "يطلق حدث وقت صلاة أو تذكير صلاة فورًا، لاختبار الأتمتة.",
+            "fields": {
+                "config_entry": {
+                    "name": "إدخال مواقيت",
+                    "description": "موقع مواقيت المراد إطلاق الحدث له."
+                },
+                "trigger_type": {
+                    "name": "نوع المشغّل",
+                    "description": "إطلاق حدث وقت الصلاة أو حدث تذكير الصلاة."
+                },
+                "prayer": {
+                    "name": "الصلاة",
+                    "description": "الصلاة المراد إطلاق الحدث لها. التذكيرات متاحة فقط للفجر والشروق والظهر والعصر والمغرب والعشاء."
+                }
+            }
         }
     }
 }

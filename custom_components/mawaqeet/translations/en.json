@@ -284,9 +284,7 @@
                             "dhuhr": "Dhuhr",
                             "asr": "Asr",
                             "maghrib": "Maghrib",
-                            "ishaa": "Ishaa",
-                            "midnight": "Midnight",
-                            "last_third": "Last Third"
+                            "ishaa": "Ishaa"
                         }
                     }
                 }
@@ -297,6 +295,37 @@
         "trigger_type": {
             "prayer_time": "On Prayer Time",
             "prayer_reminder": "On Prayer Reminder"
+        }
+    },
+    "exceptions": {
+        "config_entry_not_found": {
+            "message": "Config entry {entry_id} was not found for Mawaqeet."
+        },
+        "config_entry_not_loaded": {
+            "message": "Config entry {entry_id} is not loaded."
+        },
+        "reminder_prayer_not_supported": {
+            "message": "Reminders are not available for {prayer}. Use fajr, shuruq, dhuhr, asr, maghrib or ishaa."
+        }
+    },
+    "services": {
+        "trigger_event": {
+            "name": "Trigger prayer event",
+            "description": "Fires a prayer time or prayer reminder event immediately, for testing automations.",
+            "fields": {
+                "config_entry": {
+                    "name": "Mawaqeet entry",
+                    "description": "The Mawaqeet location to fire the event for."
+                },
+                "trigger_type": {
+                    "name": "Trigger type",
+                    "description": "Whether to fire a prayer time or a prayer reminder event."
+                },
+                "prayer": {
+                    "name": "Prayer",
+                    "description": "The prayer to fire the event for. Reminders are only available for fajr, shuruq, dhuhr, asr, maghrib and ishaa."
+                }
+            }
         }
     }
 }

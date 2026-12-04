@@ -7,10 +7,12 @@ from typing import TYPE_CHECKING, Any
 from homeassistant.components.diagnostics import async_redact_data
 from homeassistant.const import CONF_LATITUDE, CONF_LOCATION, CONF_LONGITUDE
 
-from .enum import REMINDER_SCHEDULE_PRAYERS
 from .options import get_calculation_method
+from .prayer_enums import REMINDER_SCHEDULE_PRAYERS
 
 if TYPE_CHECKING:
+    from homeassistant.core import HomeAssistant
+
     from .data import MawaqeetConfigEntry
 
 TO_REDACT = {
@@ -21,7 +23,7 @@ TO_REDACT = {
 
 
 async def async_get_config_entry_diagnostics(
-    _hass: object, entry: MawaqeetConfigEntry
+    _hass: HomeAssistant, entry: MawaqeetConfigEntry
 ) -> dict[str, Any]:
     """Return diagnostics for a config entry."""
     coordinator = entry.runtime_data.coordinator

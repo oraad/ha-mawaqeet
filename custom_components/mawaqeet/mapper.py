@@ -15,7 +15,7 @@ from .calculation_method import (
     PrayerAdjustments,
 )
 from .const import FAJR_ANGLE, ISHAA_ANGLE, ISHAA_INTERVAL, METHOD_ADJUSTMENTS
-from .enum import CalculationMethod, HighLatitudeRule, Madhab
+from .prayer_enums import CalculationMethod, HighLatitudeRule, Madhab
 
 ADHANPY_FAJR_ANGLE = "fajr_angle"
 ADHANPY_ISHAA_ANGLE = "isha_angle"

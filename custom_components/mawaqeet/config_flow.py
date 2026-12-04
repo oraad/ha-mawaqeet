@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import inspect
 from typing import Any
 
 import voluptuous as vol
+from homeassistant import data_entry_flow
 from homeassistant.config_entries import (
     ConfigEntry,
     ConfigFlow,
@@ -38,20 +40,44 @@ from .const import (
     MADHAB,
     REMINDER_ENABLED,
 )
-from .enum import (
+from .options import get_calculation_method, migrate_options
+from .prayer_enums import (
     REMINDER_SCHEDULE_PRAYERS,
     CalculationMethod,
     HighLatitudeRule,
     Madhab,
     PrayerAdjustment,
+    PrayerTime,
     prayer_reminder_minutes_key,
 )
-from .options import get_calculation_method, migrate_options
 from .preview import async_setup_preview
 
 REMINDER_MINUTES_SELECTOR = NumberSelector(
     NumberSelectorConfig(min=1, max=60, mode=NumberSelectorMode.BOX, step=1)
 )
+
+
+def _reminder_minutes_marker(prayer: PrayerTime) -> vol.Optional:
+    """
+    Return the schema marker for a per-prayer reminder lead time.
+
+    Newer Home Assistant can hide a field unless a condition on another field
+    matches (``visible``); older versions only know plain optional markers.
+    """
+    key = prayer_reminder_minutes_key(prayer)
+    flow_optional = getattr(data_entry_flow, "Optional", None)
+    if (
+        isinstance(flow_optional, type)
+        and issubclass(flow_optional, vol.Optional)
+        and "visible" in inspect.signature(flow_optional.__init__).parameters
+    ):
+        return flow_optional(  # type: ignore[no-any-return]
+            key,
+            default=DEFAULT_REMINDER_MINUTES,
+            visible={"field": REMINDER_ENABLED, "value": True},
+        )
+    return vol.Optional(key, default=DEFAULT_REMINDER_MINUTES)
+
 
 LOCATION_SCHEMA = {
     vol.Required(CONF_NAME): str,
@@ -122,9 +148,7 @@ ADJUSTMENT_SCHEMA = {
     ),
     vol.Optional(REMINDER_ENABLED, default=True): BooleanSelector(),
     **{
-        vol.Optional(
-            prayer_reminder_minutes_key(prayer), default=DEFAULT_REMINDER_MINUTES
-        ): REMINDER_MINUTES_SELECTOR
+        _reminder_minutes_marker(prayer): REMINDER_MINUTES_SELECTOR
         for prayer in REMINDER_SCHEDULE_PRAYERS
     },
 }
@@ -273,10 +297,15 @@ class MawaqeetFlowHandler(ConfigFlow, domain=DOMAIN):
                 self._abort_if_unique_id_mismatch()
             else:
                 self._abort_if_unique_id_configured()
+            title_update: dict[str, str] = {}
+            if user_input[CONF_NAME] != reconfigure_entry.data.get(CONF_NAME):
+                # Keep the entry title in sync when the location is renamed.
+                title_update["title"] = user_input[CONF_NAME]
             return self.async_update_reload_and_abort(
                 reconfigure_entry,
                 data_updates=user_input,
                 unique_id=new_unique_id,
+                **title_update,
             )
 
         data_schema = self.add_suggested_values_to_schema(
